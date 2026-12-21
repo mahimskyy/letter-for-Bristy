@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A letter for you</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Caveat:wght@500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --ink: #1d2554;
+      --paper: #fdf8ef;
+      --rose: #b97c83;
+    }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: #46222c;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      background:
+        radial-gradient(ellipse at 25% 15%, rgba(255, 242, 224, .28), transparent 55%),
+        linear-gradient(135deg, #6f4638, #9a684f 48%, #5b352d);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      opacity: .22;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(89deg, transparent 0 38px, rgba(255,255,255,.08) 39px 40px),
+        repeating-linear-gradient(2deg, transparent 0 21px, rgba(0,0,0,.08) 22px 23px);
+      mix-blend-mode: overlay;
+    }
+    main {
+      height: 100%;
+      display: grid;
+      place-items: center;
+    }
+    #env {
+      grid-area: 1 / 1;
+      position: relative;
+      width: min(90vw, 500px);
+      aspect-ratio: 1.5;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      perspective: 1400px;
+      transform: rotate(-2deg);
+      transition: transform 1.3s cubic-bezier(.5,0,.7,.4), opacity 1s .3s;
+      animation: arrive 1.2s 5.7s backwards;
+    }
+    #env i {
+      position: absolute;
+      inset: 0;
+      display: block;
+      font-style: normal;
+    }
+    .back {
+      background: #b97c83;
+      box-shadow: 1px 2px 2px #2a0d0d88, 14px 22px 30px -6px #2a0d0daa;
+    }
+    .slip {
+      inset: 8% 6% auto !important;
+      height: 46%;
+      z-index: 1;
+      background: var(--paper);
+      box-shadow: 0 -2px 8px #46222c55, inset 0 6px 0 -5px #c9b59a;
+      transition: transform 1.6s cubic-bezier(.45,.05,.25,1);
+    }
+    .pull .slip { transform: translateY(-128%); }
+    .front {
+      z-index: 2;
+      background: #dda0a4;
+      clip-path: polygon(0 100%, 45% 52%, 50% 48%, 55% 52%, 100% 100%, 100% 100%, 0 100%);
+    }
+    .flap {
+      z-index: 3;
+      background: #e6b0b1;
+      clip-path: polygon(0 0, 100% 0, 55% 58%, 50% 63%, 45% 58%);
+      transform-origin: top;
+      filter: drop-shadow(0 4px 3px #46142055);
+      transition: transform 1s cubic-bezier(.5,0,.3,1), z-index 0s .5s;
+    }
+    .open .flap { transform: rotateX(180deg); z-index: 1; }
+    .seal {
+      inset: auto !important;
+      left: calc(50% - 36px);
+      top: calc(60% - 38px);
+      width: 72px;
+      height: 72px;
+      z-index: 4;
+      border-radius: 46% 54% 49% 51% / 53% 45% 55% 47%;
+      background: radial-gradient(circle at 35% 30%, #a32a3c, #6e0f1f 65%, #4a0713);
+      box-shadow: 2px 4px 5px #2a0d0d88, inset 2px 2px 3px #ffffff44, inset -3px -4px 6px #0007;
+      transition: opacity .4s, transform .4s;
+    }
+    .seal::after {
+      content: "B";
+      position: absolute;
+      inset: 11px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font: italic 30px "Cormorant Garamond", serif;
+      color: #d9848c;
+      background: #77132466;
+      box-shadow: inset 2px 3px 4px #0008, inset -1px -2px 2px #fff3;
+      text-shadow: -1px -1px 1px #3a030c;
+    }
+    .open .seal { opacity: 0; transform: scale(1.3); }
+    .gone { transform: translateY(80vh) rotate(-2deg); opacity: 0; pointer-events: none; }
+    #hint {
+      position: absolute;
+      bottom: 7%;
+      margin: 0;
+      font-size: 1.3rem;
+      font-style: italic;
+      color: #fff4ea;
+      text-shadow: 0 1px 4px #000a;
+      animation: fade .8s 7.2s backwards;
+    }
+    #letter {
+      grid-area: 1 / 1;
+      width: min(94vw, 480px);
+      max-height: 94vh;
+      z-index: 5;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(25vh);
+      overflow: hidden auto;
+      scrollbar-width: thin;
+      transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity .7s, visibility 0s 1s;
+    }
+    #letter.show {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(0);
+      transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity .7s;
+    }
+    .panel {
+      position: relative;
+      height: auto;
+      min-height: 150px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--paper);
+      box-shadow: 0 2px 10px rgba(70,34,44,.12);
+      transform-origin: bottom;
+    }
+    .panel.top {
+      transform: rotateX(-179deg);
+      filter: brightness(.85);
+      z-index: 2;
+    }
+    .panel.low {
+      min-height: 185px;
+      padding-bottom: 56px;
+      transform-origin: top;
+      transform: rotateX(178deg);
+      filter: brightness(.85);
+    }
+    .unfold .top, .unfold .low { transform: none; filter: none; }
+    .panel p {
+      margin: 8px 0;
+      font: 600 clamp(1.35rem, 2.5vh, 1.65rem)/1.3 "Caveat", cursive;
+      color: var(--ink);
+      opacity: 0;
+      clip-path: inset(-20% 100% -20% 0);
+      transition: clip-path 1.5s linear, opacity .2s;
+    }
+    .unfold p {
+      opacity: 1;
+      clip-path: inset(-20% -5% -20% 0);
+      transition-delay: var(--d);
+    }
+    .panel .big {
+      font-size: clamp(2.1rem, 5vh, 2.6rem);
+      line-height: 1.1;
+    }
+    #again {
+      position: absolute;
+      right: 18px;
+      bottom: 14px;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid;
+      font: 1.3rem "Caveat", cursive;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      background: #000d;
+      color: #fff;
+      font: 600 clamp(3rem,16vw,6rem) "Playfair Display", Georgia, serif;
+      pointer-events: none;
+      animation: bye .8s 5.7s forwards;
+    }
+    #intro span {
+      grid-area: 1 / 1;
+      opacity: 0;
+      animation: word .9s var(--t) both;
+    }
+    @keyframes arrive {
+      from { visibility: hidden; opacity: 0; transform: translateY(-70vh) rotate(-14deg); }
+      70% { opacity: 1; transform: translateY(14px) rotate(1deg); }
+    }
+    @keyframes fade { from { opacity: 0; } }
+    @keyframes bye { to { opacity: 0; visibility: hidden; } }
+    @keyframes word {
+      0% { opacity: 0; transform: scale(1.5); }
+      15% { opacity: 1; transform: scale(1); }
+      78% { opacity: 1; }
+      100% { opacity: 0; transform: scale(.9); }
+    }
+    @media (max-width: 480px) {
+      .panel { padding-inline: 18px; }
+      .panel p { font-size: 1.32rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: .01s !important; animation-duration: .01s !important; animation-delay: 0s !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="intro" aria-hidden="true">
+      <span style="--t:.3s">Knock</span>
+      <span style="--t:1.2s">knock…</span>
+      <span style="--t:2.1s">a</span>
+      <span style="--t:3.0s">letter</span>
+      <span style="--t:3.9s">for</span>
+      <span style="--t:4.8s">you</span>
+    </div>
+
+    <button id="env" aria-label="Open the letter">
+      <i class="back"></i>
+      <i class="slip"></i>
+      <i class="front"></i>
+      <i class="flap"></i>
+      <i class="seal"></i>
+    </button>
+
+    <article id="letter">
+      <div class="panel top">
+        <p class="big" style="--d:1.3s">Bristy,</p>
+        <p style="--d:1.8s">it’s actually funny how we've only been talking for a short while, yet somehow you've already become one of my favourite notifications. There’s something about you that’s genuinely hard to ignore.</p>
+      </div>
+      <div class="panel">
+        <p style="--d:3.2s">Your beautiful eyes, that effortlessly adorable smile (which honestly looks like it was specially bought from somewhere 😂), and your innocent little personality make you quite different from everyone else. I love how you have that sweet side, but also a fun, extroverted personality with people you're comfortable around.</p>
+      </div>
+      <div class="panel low">
+        <p style="--d:4.6s">And knowing you're a professional volleyball player makes you even more interesting. Honestly, I wasn't expecting a few conversations to make someone this memorable, but here you are, making me smile at my phone for no particular reason. Maybe it's too early to say, but I'm genuinely glad we started talking ❤️</p>
+        <button id="again">Close</button>
+      </div>
+    </article>
+
+    <p id="hint">Tap the envelope to open</p>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let timers = [];
+
+    $('env').onclick = () => {
+      const env = $('env');
+      if (env.classList.contains('open') || timers.length) return;
+      $('hint').hidden = true;
+
+      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+      at(100, () => {
+        env.classList.add('open');
+        rustle(.6);
+      });
+      at(1300, () => {
+        env.classList.add('pull');
+        rustle(1.4);
+      });
+      at(3100, () => {
+        const slip = document.querySelector('.slip');
+        const letter = $('letter');
+        const s = slip.getBoundingClientRect();
+        letter.classList.add('show');
+        const m = letter.getBoundingClientRect();
+        letter.animate([
+          { transform: `translate(${s.x + s.width / 2 - m.x - m.width / 2}px,${s.y + s.height / 2 - m.y - m.height / 2}px) rotate(-2deg) scale(${s.width / m.width},${s.height / (m.height / 3)})` },
+          { transform: 'none' }
+        ], { duration: 1200, easing: 'cubic-bezier(.3,.7,.2,1)' });
+        slip.style.visibility = 'hidden';
+        env.classList.add('gone');
+      });
+      at(4400, () => {
+        $('letter').classList.add('unfold');
+        rustle(1.2);
+      });
+    };
+
+    $('again').onclick = () => {
+      timers.forEach(clearTimeout);
+      document.querySelector('.slip').style.visibility = '';
+      $('letter').classList.remove('show', 'unfold');
+      $('env').classList.remove('open', 'gone', 'pull');
+      timers = [];
+      $('letter').scrollTop = 0;
+      $('hint').hidden = false;
+    };
+
+    let ac;
+    function rustle(sec) {
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        const n = ac.sampleRate * sec;
+        const buffer = ac.createBuffer(1, n, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < n; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n) * (Math.random() < .08 ? 1 : .2);
+        }
+        const source = ac.createBufferSource();
+        const filter = ac.createBiquadFilter();
+        const gain = ac.createGain();
+        source.buffer = buffer;
+        filter.type = 'highpass';
+        filter.frequency.value = 1800;
+        gain.gain.value = .12;
+        source.connect(filter).connect(gain).connect(ac.destination);
+        source.start();
+      } catch (_) {}
+    }
+  </script>
+</body>
+</html>
